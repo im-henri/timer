@@ -1,34 +1,166 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Workout Timer</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101316">
+  <title>Jokkeri Ventti • Workout timer</title>
+  <link rel="icon" href="mark.svg">
+  <link rel="preload" href="fonts/inter-tight.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/roboto-condensed.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="script.js"></script>
 </head>
-<body>
+<body data-phase="ready">
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="ready" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="6" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="work" viewBox="0 0 24 24">
+      <path d="M14 2 4 14h7l-1 8L20 9h-7z" fill="currentColor" stroke-width="1.7"/>
+    </symbol>
+    <symbol id="rest" viewBox="0 0 24 24">
+      <path d="M3 7h8a2.5 2.5 0 1 0-2.5-2.5M2 12h17a3 3 0 1 0-3-3M5 17h8a2.5 2.5 0 1 1-2.5 2.5"/>
+    </symbol>
+    <symbol id="done" viewBox="0 0 24 24">
+      <path d="m3.5 12 5.7 5.7L21 5.8" stroke-width="3"/>
+    </symbol>
+    <symbol id="list" viewBox="0 0 24 24">
+      <path d="M9 5h12M9 12h12M9 19h12M3 5h.5M3 12h.5M3 19h.5"/>
+    </symbol>
+    <symbol id="volume" viewBox="0 0 24 24">
+      <path d="M11 4 5.7 9H2.5v6h3.2l5.3 5zM15 8.5a5 5 0 0 1 0 7M18 5a9.5 9.5 0 0 1 0 14"/>
+    </symbol>
+    <symbol id="muted" viewBox="0 0 24 24">
+      <path d="M11 4 5.7 9H2.5v6h3.2l5.3 5zM16 9l6 6m0-6-6 6"/>
+    </symbol>
+    <symbol id="speech" viewBox="0 0 24 24">
+      <path d="M3 10v4m4.5-8v12M12 3v18m4.5-14v10M21 10v4" stroke-width="2.5"/>
+    </symbol>
+    <symbol id="expand" viewBox="0 0 24 24">
+      <path d="M3 9V4a1 1 0 0 1 1-1h5m6 0h5a1 1 0 0 1 1 1v5m0 6v5a1 1 0 0 1-1 1h-5m-6 0H4a1 1 0 0 1-1-1v-5"/>
+    </symbol>
+    <symbol id="collapse" viewBox="0 0 24 24">
+      <path d="M3 9h6V3m6 0v6h6m0 6h-6v6m-6 0v-6H3"/>
+    </symbol>
+    <symbol id="layers" viewBox="0 0 24 24">
+      <path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/>
+    </symbol>
+    <symbol id="clock" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9.5"/><path d="M12 6.5V12l4 2"/>
+    </symbol>
+    <symbol id="play" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M5 4.5q0-2.7 2.4-1.3l13 7.6q2 1.2 0 2.4l-13 7.6Q5 22.2 5 19.5Z" stroke="none"/>
+    </symbol>
+    <symbol id="pause" viewBox="0 0 24 24">
+      <path stroke-width="5.5" d="M7 5v14M17 5v14"/>
+    </symbol>
+    <symbol id="skip" viewBox="0 0 24 24">
+      <path fill="currentColor" stroke="none" d="M4 5q0-2 2-1l11 6.9q1.7 1.1 0 2.2L6 20q-2 1-2-1zM18 5a1.5 1.5 0 0 1 3 0v14a1.5 1.5 0 0 1-3 0z"/>
+    </symbol>
+    <symbol id="repeat" viewBox="0 0 24 24">
+      <path d="M3 11a9 9 0 1 1 2.4 7M3 4v7h7"/>
+    </symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></symbol>
+  </svg>
 
-    <div>
-        <input type="range" min="-10" max="200" value="25" step="5"
-            id="textSizeSlider" oninput="updateTextSize()">
-    </div>
-    <!---------------------------->
-    <div><button id="startButton">Press to Start</button></div>
-    <!---------------------------->
-    <div id="exercise-count"></div>
-    <div id="exercise-name"></div>
-    <div id="set-count"></div>
-    <div class="container">
-        <div class="container_flex">
-            <div id="timer" hidden>Timer</div>
-        </div>
-        <div id="progress-bar-container" hidden>
-            <div id="progress-bar"></div>
-        </div>
-    </div>
+  <div class="app">
+    <header>
+      <div class="brand">Jokkeri Ventti</div>
+      <div class="tools">
+        <button id="show-plan" aria-label="Workout plan" aria-haspopup="dialog">
+          <svg><use href="#list"/></svg><span>Workout plan</span>
+        </button>
+        <button id="sound" aria-label="Sound cues" title="Sound cues" aria-haspopup="dialog">
+          <svg><use href="#volume"/></svg>
+        </button>
+        <button id="fullscreen" aria-label="Enter fullscreen" title="Enter fullscreen">
+          <svg><use href="#expand"/></svg>
+        </button>
+      </div>
+    </header>
 
-    <!------- Main script -------->
-    <script src="jquery-3.7.1.js"></script>
-    <script src="script.js"></script>
+    <div id="progress" aria-hidden="true"></div>
+    <div id="interval-progress" aria-hidden="true"><div></div></div>
+
+    <main>
+      <section class="readout">
+        <div class="context" aria-live="polite">
+          <span id="phase"><svg aria-hidden="true"><use href="#ready"/></svg><span>Ready</span></span>
+          <span id="position"></span>
+        </div>
+        <h1 id="exercise-name"></h1>
+        <div id="timer" role="timer"></div>
+        <div class="details">
+          <span><svg><use href="#layers"/></svg><span id="sets"></span></span>
+          <span><svg><use href="#clock"/></svg><span id="interval"></span></span>
+          <span id="switch" hidden role="status"><svg><use href="#repeat"/></svg>Switch sides</span>
+        </div>
+      </section>
+      <div class="dial">
+        <svg class="ring" viewBox="0 0 400 400" aria-hidden="true">
+          <g id="ticks"></g>
+          <circle class="track" cx="200" cy="200" r="194"/>
+          <circle id="arc" cx="200" cy="200" r="194" pathLength="1" transform="rotate(-90 200 200)"/>
+        </svg>
+        <canvas id="demo" width="800" height="800" role="img"></canvas>
+      </div>
+    </main>
+
+    <footer>
+      <div class="summary"><span id="duration-label">Total time</span><strong id="duration"></strong></div>
+      <div class="controls">
+        <button id="previous" aria-label="Previous exercise" title="Previous exercise" disabled>
+          <svg><use href="#skip"/></svg>
+        </button>
+        <button id="action" disabled>
+          <svg><use href="#play"/></svg><span>Start workout</span>
+        </button>
+        <button id="next" aria-label="Next exercise" title="Next exercise" disabled>
+          <svg><use href="#skip"/></svg>
+        </button>
+      </div>
+      <div class="summary upcoming"><span id="next-label">Up next</span><strong id="next-name"></strong></div>
+    </footer>
+  </div>
+
+  <dialog id="sound-options" aria-labelledby="sound-heading">
+    <div class="dialog-header">
+      <h2 id="sound-heading">Sound cues</h2>
+      <button id="close-sound" aria-label="Close sound settings"><svg><use href="#close"/></svg></button>
+    </div>
+    <div class="sound-modes" role="group" aria-label="Workout sounds">
+      <button data-sound="beeps" role="switch" aria-checked="true">Beeps<span aria-hidden="true"></span></button>
+      <button data-sound="speech" role="switch" aria-checked="false">Speech<span aria-hidden="true"></span></button>
+    </div>
+    <div id="voice-options" hidden>
+      <label for="voice">English voice</label>
+      <div>
+        <select id="voice">
+          <option value="heart">Heart</option>
+          <option value="michael">Michael</option>
+        </select>
+        <button id="preview-voice"><svg><use href="#play"/></svg>Preview</button>
+      </div>
+    </div>
+    <p id="sound-info" role="status"></p>
+  </dialog>
+
+  <dialog id="plan" aria-labelledby="plan-heading">
+    <div class="dialog-header">
+      <div>
+        <h2 id="plan-heading">Workout plan</h2>
+        <p id="plan-info"></p>
+      </div>
+      <button id="dismiss" aria-label="Close workout plan" autofocus><svg><use href="#close"/></svg></button>
+    </div>
+    <div id="exercises"></div>
+    <button id="reset"><svg><use href="#repeat"/></svg>Reset workout</button>
+  </dialog>
+  <canvas id="fireworks" aria-hidden="true" hidden></canvas>
+  <div id="error" role="alert" hidden>
+    <p>Couldn’t load the workout.</p>
+    <button id="retry">Try again</button>
+  </div>
 </body>
 </html>
